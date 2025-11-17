@@ -45,7 +45,7 @@ DLM.family <- 'gaussian'
 #' @keywords internal
 DLM.initialize <- function(ipdata,control,config){
   y = ipdata$outcome
-  X = as.matrix(ipdata[,-'outcome']) # the first col is intercept?
+  X = as.matrix(ipdata[,-'outcome'])
   
   init = list(SiX = t(X) %*% X,
               SiXY = t(X) %*% y,
@@ -54,7 +54,7 @@ DLM.initialize <- function(ipdata,control,config){
   return(init)
 }
 
- 
+
 
 
 #' @useDynLib pda
@@ -105,7 +105,7 @@ DLM.estimate <- function(ipdata=NULL,control,config) {
     sebhat <- sqrt(diag(solve(SX))) * sigmahat
     
     names(sebhat) <- names(bhat) <- control$risk_factor
-     
+    
     res <- list(risk_factor=control$risk_factor, bhat=bhat, sebhat=sebhat, sigmahat=sigmahat)
   }else if(control$heterogeneity_effect=='fixed'){
     ############## (2) Linear model with fixed effects ##############
@@ -161,12 +161,12 @@ DLM.estimate <- function(ipdata=NULL,control,config) {
     seuhat <- as.matrix(sqrt(sapply(fit1$varui_post, diag)))   # se of BLUPs
     sigmahat <- sqrt(fit1$s2)         # se of common error
     Vhat <- fit1$V                    # variance components: Var(ui)
-
+    
     names(sebhat) <- names(bhat) <- control$risk_factor
     row.names(uhat) <- row.names(seuhat) <- control$sites
     colnames(uhat) <- colnames(seuhat) <- control$risk_factor_heterogeneity
     colnames(Vhat) <- row.names(Vhat) <- control$risk_factor_heterogeneity
-   
+    
     res <- list(risk_factor=control$risk_factor, risk_factor_heterogeneity=control$risk_factor_heterogeneity, 
                 bhat=bhat, sebhat=sebhat, sigmahat=sigmahat, uhat=uhat, seuhat=seuhat, Vhat=Vhat)
     # res <- lapply(res, function(a) as.data.frame(a))

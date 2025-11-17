@@ -3,15 +3,15 @@
 \docType{data}
 \name{ODACAT_nominal}
 \alias{ODACAT_nominal}
-\title{ODACAT simulated data}
+\title{ODACAT simulated data with nominal outcome}
 \format{
-A data frame with 300 rows and 5 variables:
+A list containing the following elements:
 \describe{
-  \item{id.site}{site id, 102 'site1', 100 'site2', 98 'site3'}
-  \item{outcome}{3-category outcome, possible values are 1,2,3. Category 3 will be used as reference}
-  \item{X1}{the first covariate, continuous}
-  \item{X2}{the second covariate, binary}
-  \item{X3}{the third covariate, binary}
+  \item{id.site}{site id, 100 'site1', 100 'site2', 100 'site3'}
+  \item{outcome}{nominal outcome taking values 1,2,3}
+  \item{X1}{a continuous covariate} 
+  \item{X2}{a binary covariate} 
+  \item{X3}{a binary covariate}
 }
 }
 \usage{

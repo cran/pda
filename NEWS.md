@@ -1,33 +1,30 @@
-## version 1.2.8
+
 
 ---
+## version 1.3.0 
+- Add pdaCataog() and DisC2o, ODACH_CC, COLA, ODACT, LATTE models
 
-### Updates
-
+---
+## version 1.2.8 
 - Update package maintainer information.
 
-## pda vesrion 1.2.5
+---
+## version 1.2.7
+- Fix the alias bug in ODACATH model.
 
 ---
-
-### Updates
-
-- The package has not been uploaded to CRAN since 1.0.3.
-- Fix and modify the PDA GitHub version to meet the CRAN policy.
-
-## version 1.2.6
-
----
-
-### Updates
-
+## version 1.2.6 
 - Fix the bugs in ODACAT model.
 - Add new model ODACATH.
 
-## version 1.2.7
-
 ---
+## version 1.2.5 
+- The package has not been uploaded to CRAN since 1.0.3.
+- Fix and modify the PDA GitHub version to meet the CRAN policy.
 
-### Updates
 
-- Fix the alias bug in ODACATH model.
+
+
+
+ 
+
