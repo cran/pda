@@ -1,4 +1,4 @@
-# Copyright 2020 Penn Computing Inference Learning (PennCIL) lab
+# Copyright 2026 Penn Computing Inference Learning (PennCIL) lab
 #       https://penncil.med.upenn.edu/team/
 # This file is part of pda
 # 
@@ -56,25 +56,8 @@ ODAL.initialize <- function(ipdata,control,config){
 ODAL.derive <- function(ipdata,control,config){
   # data sanity check ...
     px <- ncol(ipdata) - 1  # X includes intercept
-    # get b_meta as initial bbar
     
-    ## Comment out by Jessie -- assume that only lead site has the access to aggregated data (xxx.json)
-    # bhat <- rep(0, px)
-    # vbhat <- rep(0, px)     # cov matrix?
-    # for(site_i in control$sites){
-    #   init_i <- pdaGet(paste0(site_i,'_initialize'),config)
-    #   bhat = rbind(bhat, init_i$bhat_i)
-    #   vbhat = rbind(vbhat, init_i$Vhat_i)
-    # }
-    # bhat = bhat[-1,]
-    # vbhat = vbhat[-1,]
-    
-    #estimate from meta-analysis
-    # betameta = apply(bhat/vbhat,2,function(x){sum(x, na.rm = T)})/apply(1/vbhat,2,function(x){sum(x, na.rm = T)})
-    # vmeta = 1/apply(1/vbhat,2,function(x){sum(x, na.rm = T)})
-    
-    # b_meta <- betameta
-    # bbar <- betameta #b_meta
+    # get the initial est (beta_init calculated in pdaSync, e.g. meta-estimates) 
     bbar <- control$beta_init
     
     # 1st and 2nd derivatives
@@ -176,6 +159,7 @@ ODAL.estimate <- function(ipdata,control,config) {
                    fn = logL_tilde,
                    # gr = logL_tilde_D1,
                    hessian = TRUE,
+                   method = control$optim_method,
                    control = list(maxit=control$optim_maxit))
       
     

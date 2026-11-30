@@ -1,4 +1,4 @@
-# Copyright 2020 Penn Computing Inference Learning (PennCIL) lab
+# Copyright 2026 Penn Computing Inference Learning (PennCIL) lab
 #       https://penncil.med.upenn.edu/team/
 # This file is part of pda
 # 
@@ -37,21 +37,23 @@
 #'               Journal of the American Medical Informatics Association, 2020, https://doi.org/10.1093/jamia/ocaa044
 #'              Chongliang Luo, et al. "ODACH: A One-shot Distributed Algorithm for Cox model with Heterogeneous Multi-center Data".
 #'               medRxiv, 2021, https://doi.org/10.1101/2021.04.18.21255694
-#' @return  list(T_i = T_i, bhat_i = fit_i$coef, Vhat_i = summary(fit_i)$coef[,2]^2, site=control$mysite, site_size= nrow(ipdata))
+#' @return  list(bhat_i = fit_i$coef, Vhat_i = summary(fit_i)$coef[,"se(coef)"]^2, site=control$site_id, site_size= nrow(ipdata))
 #' @keywords internal
 ODAC.initialize <- function(ipdata,control,config){
-  if(control$heterogeneity == FALSE){
-    T_i <- sort(unique(ipdata$time[ipdata$status==TRUE]))
-  }else{
-    T_i <- NA
-  }
   fit_i <- survival::coxph(survival::Surv(time, status) ~ ., data=ipdata)
   
-  init <- list(T_i = T_i,
-               bhat_i = fit_i$coef,
-               Vhat_i = summary(fit_i)$coef[,2]^2,   # not as glm, coxph summary can keep NA's! but vcov fills 0's!  
+  init <- list(bhat_i = fit_i$coef,
+               # not as glm, coxph summary can keep NA's! but vcov fills 0's!
+               Vhat_i = summary(fit_i)$coef[,"se(coef)"]^2,     
                site = config$site_id,
                site_size = nrow(ipdata))
+  init$Vhat_i[init$Vhat_i==0] = Inf
+  
+  # if assume no heterogeneity (i.e. ODAC, not ODACH), then also need unique event times
+  if(control$heterogeneity == FALSE){
+    init$T_i <- sort(unique(ipdata$time[ipdata$status==TRUE]))
+  } 
+  
   return(init)
 }
 
@@ -99,8 +101,8 @@ ODAC.deriveUWZ <- function(ipdata,control,config) {
   pfdata$interval[is.na(pfdata$interval)]<-nt
   # X <- as.matrix(pfdata[, control$variables, with=F])
   X <- as.matrix(pfdata[,-c(1,2)][,-'interval'])
-  print(head(X))
-  print(bbar)
+  # print(head(X))
+  # print(bbar)
   
   # summary stats: U, W, Z
   eXb <- c(exp(X %*% bbar))
@@ -184,18 +186,8 @@ ODAC.derive <- function(ipdata,control,config){
     n <- length(time)
     # px <- ncol(X)
     
-    ## get the initial values, beta_bar (i.e., bbar), broadcasted by sites
-    bhat_wt_sum <- rep(0, px)
-    wt_sum <- rep(0, px)     # cov matrix?
-    
-    for(site_i in control$sites){
-      init_i <- pdaGet(paste0(site_i,'_initialize'),config)
-      bhat_wt_sum <- bhat_wt_sum + init_i$bhat_i / init_i$Vhat_i
-      wt_sum <- wt_sum + 1 / init_i$Vhat_i  # cov matrix?
-    }
-    b_meta <- bhat_wt_sum / wt_sum
-    bbar <- b_meta
-     
+    # get the initial est (beta_init calculated in pdaSync, e.g. meta-estimates) 
+    bbar <- control$beta_init 
     
     hasTies <- any(duplicated(ipdata$time)) 
     if(hasTies){
@@ -277,9 +269,10 @@ ODAC.estimate <- function(ipdata,control,config) {
                fn = logL_tilde,
                # gr = logL_tilde_D1,
                hessian = TRUE,
+               method = control$optim_method, 
                control = list(maxit=control$optim_maxit))
-  
-  surr <- list(btilde = sol$par, Htilde = sol$hessian, site=config$site_id, site_size=nrow(ipdata))
+  setilde = sqrt(diag(solve(sol$hessian))/N)
+  surr <- list(btilde = sol$par, setilde = setilde, site=config$site_id, site_size=nrow(ipdata))
   
   return(surr)
 }

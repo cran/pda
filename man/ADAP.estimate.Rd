@@ -14,12 +14,12 @@ ADAP.estimate(ipdata,control,config)
 \item{config}{cloud configuration}
 }
 \value{
-list(btilde = sol$par, Htilde = sol$hessian, site=control$mysite, site_size=nrow(ipdata))
+list(btilde, lambda, gamma, site, site_size): btilde is the ADAP2 surrogate estimate, lambda the CV-selected penalty, gamma the ridge stabilization
 }
 \description{
 ADAP surrogate estimation
 }
 \details{
-step-3: construct and solve surrogate objective function at the master/lead site
+step-3: second-order surrogate (ADAP2) at the lead site: ridge-stabilized proximal-gradient lasso, lambda chosen by local 5-fold CV
 }
 \keyword{internal}

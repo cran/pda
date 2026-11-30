@@ -1,4 +1,4 @@
-# Copyright 2021 Penn Computing Inference Learning (PennCIL) lab
+# Copyright 2026 Penn Computing Inference Learning (PennCIL) lab
 #       https://penncil.med.upenn.edu/team/
 # This file is part of pda
 # 
@@ -179,7 +179,7 @@ COLA.initialize <- function(ipdata, control, config) {
     Xmat.tbl <- tibble::as_tibble(Xmat.tbl)
     cols <- colnames(Xmat.tbl)
     Xtable_initial <- Xmat.tbl %>%
-      dplyr::group_by(across(everything())) %>%
+      dplyr::group_by(dplyr::across(dplyr::everything())) %>%
       dplyr::summarise(n = dplyr::n(), .groups = "drop")
     Xtable <- category_combinations %>%
       dplyr::left_join(Xtable_initial, by = cols) %>%

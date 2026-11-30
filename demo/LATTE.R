@@ -1,3 +1,4 @@
+require(pda)
 # Demo script for LATTE
 # Load required packages
 # Assuming 'pda' package is loaded or source files are available for pda() and getCloudConfig()
@@ -7,9 +8,9 @@
 ## In the toy example below we aim to analyze the treatment effects of acetaminophen on ADRD using logistic regression, and propensity score stratification,
 ## data: latte_synthetic_data.rda, we randomly assign to 3 sites: 'site1', 'site2', 'site3'
 ## we demonstrate using PDA LATTE can obtain a surrogate estimator that is close to the pooled estimate.
-## We run the example in local directory. In actual collaboration, account/password for pda server
-## will be assigned to the sites at the server https://pda.one.
-## Each site can access via web browser to check the communication of the summary stats.
+## We run the example in local directory. 
+## In actual collaboration, the data communication can be done via the PDA_OTA platform https://pda-ota.pdamethods.org/
+## Each site can access via web browser to transfer aggregate data and check the progress of the project.
 
 
 # Define variables and load data
@@ -64,7 +65,9 @@ setwd("pda_latte_results")
 
 # 1. Run Pooled Analysis (Traditional Benchmark)
 cat("## Running Traditional Pooled Analysis...\n")
-pooled_results <- run_pooled_analysis(LATTE_ADRD, outcome_id, outcome_time, sites)
+pooled_results <- pda:::latte_pooled_analysis(
+  LATTE_ADRD, outcome_id, outcome_time, sites, "treatment", xvars
+)
 
 # 2. Setup LATTE Control Parameters
 control <- list(
@@ -76,6 +79,7 @@ control <- list(
   outcome = outcome_id,
   nco_outcomes = nco_outcomes,
   variables = xvars,
+  treatment = "treatment",
   lead_site = "site1",
   min_count = 5,
   nfolds = 5,
@@ -89,27 +93,17 @@ control <- list(
 
 # 3. Run LATTE Analysis (Distributed Simulation)
 cat("\n## Running Distributed LATTE Analysis (Initialize & Estimate)...\n")
-dir.create("pda_latte_results")
-setwd("pda_latte_results")
 # Step 1: Initialize at each site (each site computes their 2x2 tables)
-menu <- function(choices, title = NULL) 1
+pda(site_id = 'site1', control = control, ipdata = site_data$site1, dir = getwd(), upload_without_confirm = T)
 
-pda(site_id = 'site1', control = control, ipdata = site_data$site1, dir = getwd())
+pda(site_id = 'site2', ipdata = site_data$site2, dir = getwd(), upload_without_confirm = T)
 
-menu <- function(choices, title = NULL) 1
+pda(site_id = 'site3', ipdata = site_data$site3, dir = getwd(), upload_without_confirm = T)
 
-pda(site_id = 'site2', ipdata = site_data$site2, dir = getwd())
-menu <- function(choices, title = NULL) 1
-
-pda(site_id = 'site3', ipdata = site_data$site3, dir = getwd())
-menu <- function(choices, title = NULL) 1
-
-pda(site_id = "site1", ipdata = site_data$site1, dir = getwd())
+pda(site_id = "site1", ipdata = site_data$site1, dir = getwd(), upload_without_confirm = T)
 
 #############################  STEP 2: estimate  ###############################
-menu <- function(choices, title = NULL) 1
-
-pda(site_id = "site1", ipdata = site_data$site1, dir = getwd())
+pda(site_id = "site1", ipdata = site_data$site1, dir = getwd(), upload_without_confirm = T)
 
 
 # Get the results using pdaGet
@@ -121,20 +115,20 @@ cat("\n\n######################################################################"
 cat("\n#                 Comparison of Results: Acetaminophen vs ADRD         #")
 cat("\n######################################################################\n")
 # Pooled Logistic
-print_results("Pooled Stratified Logistic Regression", 
+pda:::print_latte_pooled("Pooled Stratified Logistic Regression", 
               pooled_results$logistic$est, pooled_results$logistic$se)
 
 cat("\n---\n")
 
 # LATTE Uncalibrated
-print_results("LATTE Distributed Analysis (Uncalibrated)",
+pda:::print_latte_pooled("LATTE Distributed Analysis (Uncalibrated)",
               latte_results$by_outcome[[outcome_id]]$coefficients,
               latte_results$by_outcome[[outcome_id]]$se)
 
 cat("\n---\n")
 
 # LATTE Calibrated
-print_results("LATTE Distributed Analysis (NCO Calibrated)",
+pda:::print_latte_pooled("LATTE Distributed Analysis (NCO Calibrated)",
               latte_results$by_outcome[[outcome_id]]$calibrated$est,
               latte_results$by_outcome[[outcome_id]]$calibrated$se)
 

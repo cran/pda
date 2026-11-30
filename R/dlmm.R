@@ -1,4 +1,4 @@
-# Copyright 2021 Penn Computing Inference Learning (PennCIL) lab
+# Copyright 2026 Penn Computing Inference Learning (PennCIL) lab
 #       https://penncil.med.upenn.edu/team/
 # This file is part of pda
 # 
@@ -945,7 +945,8 @@ myglmmPQL <- function(formula.glm, formula, offset=NULL, family, data,
 #' Performs pooled estimation for Generalized Linear Models (GLMs) using either the standard COLA-GLM approach 
 #' or the heterogeneous intercept extension (COLA-GLM-H). This function supports binary and Poisson outcomes.
 #'
-#' @usage estimatePool(KSiteIPD, formula, family = "binomial", outcome_name, heter_intercept = FALSE)
+#' @usage estimatePool(KSiteIPD, formula, family = "binomial", 
+#'outcome_name, heter_intercept = FALSE)
 #' @param KSiteIPD \code{glm} data
 #' @param formula \code{glm} formula
 #' @param family \code{glm} family

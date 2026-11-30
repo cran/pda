@@ -1,4 +1,4 @@
-# Copyright 2020 Penn Computing Inference Learning (PennCIL) lab
+# Copyright 2026 Penn Computing Inference Learning (PennCIL) lab
 #       https://penncil.med.upenn.edu/team/
 # This file is part of pda
 # 
@@ -41,9 +41,10 @@ my.ztpoisson.loglik <- function(betas, X, Y, offset){
   sum((Y*lp - lambda - log(1-exp(-lambda)))*I(Y>0)) / length(Y[Y>0])   
 }
 
-my.ztpoisson.fit <- function(X, Y, offset){
+my.ztpoisson.fit <- function(X, Y, offset, optim_method = 'BFGS'){
   fn <- function(betas) - my.ztpoisson.loglik(betas, X, Y, offset)
-  res <- optim(rep(0, ncol(X)), fn, hessian=T)
+  res <- optim(rep(0, ncol(X)), fn, hessian=T, 
+               method = optim_method)
   return(list(b=res$par, b.var=diag(solve(res$hessian))/nrow(X)))
 }
 
@@ -228,6 +229,7 @@ ODAPB.estimate <- function(ipdata,control,config) {
                  fn = logL_tilde,
                  # gr = logL_tilde_D1,
                  hessian = TRUE,
+                 method = control$optim_method, 
                  control = list(maxit=control$optim_maxit))
     
     if (family == "poisson") {

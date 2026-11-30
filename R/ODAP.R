@@ -1,4 +1,4 @@
-# Copyright 2020 Penn Computing Inference Learning (PennCIL) lab
+# Copyright 2026 Penn Computing Inference Learning (PennCIL) lab
 #       https://penncil.med.upenn.edu/team/
 # This file is part of pda
 # 
@@ -41,9 +41,10 @@ my.ztpoisson.loglik <- function(betas, X, Y, offset){
   sum((Y*lp - lambda - log(1-exp(-lambda)))*I(Y>0)) / length(Y[Y>0])   
 }
 
-my.ztpoisson.fit <- function(X, Y, offset){
+my.ztpoisson.fit <- function(X, Y, offset, optim_method = 'BFGS'){
   fn <- function(betas) - my.ztpoisson.loglik(betas, X, Y, offset)
-  res <- optim(rep(0, ncol(X)), fn, hessian=T)
+  res <- optim(rep(0, ncol(X)), fn, hessian=T, 
+               method = optim_method)
   return(list(b=res$par, b.var=diag(solve(res$hessian))/nrow(X)))
 }
 
@@ -80,7 +81,7 @@ ODAP.initialize <- function(ipdata, control, config){
   if (family == "ztpoisson") {
     # library(countreg)
     # fit_i <- zerotrunc(outcome ~ 0+. -offset, data = ipdata, dist = "poisson", offset = offset)
-    fit_i <- my.ztpoisson.fit(ipdata[,-c(1,2)], ipdata$outcome, ipdata$offset)
+    fit_i <- my.ztpoisson.fit(ipdata[,-c(1,2)], ipdata$outcome, ipdata$offset, control$optim_method)
     init <- list(site = config$site_id,
                  site_size = nrow(ipdata),
                  bhat_i = fit_i$b,          # fit_i$coefficients,
@@ -101,7 +102,7 @@ ODAP.initialize <- function(ipdata, control, config){
     # library(countreg)
     # fit_i <- zerotrunc(outcome ~ 0+. -offset, data = ipdata, dist = "poisson", offset = offset)
     # phihat_i <- sum(residuals(fit_i, type = "pearson")^2)/df.residual(fit_i)
-    fit_i <- my.ztpoisson.fit(ipdata[,-c(1,2)], ipdata$outcome, ipdata$offset)
+    fit_i <- my.ztpoisson.fit(ipdata[,-c(1,2)], ipdata$outcome, ipdata$offset, control$optim_method)
     lambda <- exp(c(as.matrix(ipdata[,-c(1,2)]) %*% fit_i$b))
     resid <- ipdata$outcome - lambda / (1-exp(-lambda))
     phihat_i <- sum(resid^2) / (nrow(ipdata)-(ncol(ipdata)-2))  # dispersion 
@@ -319,6 +320,7 @@ ODAP.estimate <- function(ipdata,control,config) {
                  fn = logL_tilde,
                  # gr = logL_tilde_D1,
                  hessian = TRUE,
+                 method = control$optim_method,
                  control = list(maxit=control$optim_maxit))
     
     if (dist == "quasipoisson") {
@@ -403,6 +405,7 @@ ODAP.estimate <- function(ipdata,control,config) {
                  fn = logL_tilde,
                  # gr = logL_tilde_D1,
                  hessian = TRUE,
+                 method = control$optim_method,
                  control = list(maxit=control$optim_maxit))
     
     if (dist == "ztquasipoisson") {
